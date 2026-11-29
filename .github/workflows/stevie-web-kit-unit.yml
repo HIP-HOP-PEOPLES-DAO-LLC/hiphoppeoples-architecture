@@ -1,0 +1,41 @@
+# STEVIE-WEB-ROUTER-001: local unit tests only.
+# Reads this repository, then runs node --test. No secrets, SQL, deploys, or production writes.
+name: stevie-web-kit-unit
+
+on:
+  pull_request:
+    paths:
+      - packages/stevie-web-kit/**
+      - .github/workflows/stevie-web-kit-unit.yml
+  push:
+    branches:
+      - cursor/stevie-web-router-001-sprint1-1812
+    paths:
+      - packages/stevie-web-kit/**
+      - .github/workflows/stevie-web-kit-unit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Require Node 20 or newer already on the runner
+        run: node -e "const major=Number(process.versions.node.split('.')[0]); if (!Number.isInteger(major) || major < 20) { console.error('Node >=20 required'); process.exit(1); }"
+
+      - name: Run Stevie Web Kit unit tests
+        working-directory: packages/stevie-web-kit
+        env:
+          GITHUB_TOKEN: ""
+          GH_TOKEN: ""
+        run: node --test tests/*.test.js
