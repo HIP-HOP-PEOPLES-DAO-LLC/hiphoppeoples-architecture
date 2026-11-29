@@ -68,3 +68,32 @@ export async function getSignedInPlayer({ supabase }) {
 export function createGuestSession() {
   return Object.freeze({ ok: true, mode: 'local_guest', permanentXpEnabled: false });
 }
+
+/**
+ * Authority granted by social sign-in alone.
+ * The signed-in person stays bound to the Supabase Auth user id.
+ * Caller-supplied person, account, HHP ID, XP, and approver fields are ignored.
+ * A second approver is never satisfied by this sign-in, including when the
+ * caller names the same account or a different account as approver.
+ */
+export function evaluateSocialSignInAuthority(player, request) {
+  const denied = {
+    awardXp: false,
+    issueHhpId: false,
+    bypassSecondApprover: false,
+    secondApproverSatisfied: false,
+    hhpId: null,
+  };
+  if (request != null && typeof request !== 'object') {
+    return Object.freeze({ ok: false, code: 'AUTHORITY_REQUEST_REJECTED', ...denied });
+  }
+  if (!player || player.ok !== true || typeof player.playerId !== 'string' || player.playerId.length === 0) {
+    return Object.freeze({ ok: false, code: 'NOT_SIGNED_IN', ...denied });
+  }
+  return Object.freeze({
+    ok: true,
+    code: 'SOCIAL_SIGN_IN_ONLY',
+    accountId: player.playerId,
+    ...denied,
+  });
+}
