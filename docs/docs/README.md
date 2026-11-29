@@ -4,7 +4,7 @@ This folder contains public-facing documentation that explains how the Hip-Hop P
 
 ## Documents
 
-- **ecosystem-routing-map.md**  
+- **[ecosystem-routing-map.md](../ecosystem-routing-map.md)**  
   How information flows across our 5-layer stack (GitLab → GitHub → website → DAO → chain)
 
 - **freedom-notes-overview.md**  
